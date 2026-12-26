@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Adicionar ou actualizar app</title>
+<style>body{font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:16px;color:#333}h1{color:#3E246C;font-size:1.3rem}label{display:block;margin-top:12px;font-weight:700;font-size:.9rem}input,select,textarea{width:100%;box-sizing:border-box;padding:10px;font:inherit;margin-top:4px}label.c{font-weight:400}label.c input{width:auto}button{margin-top:18px;width:100%;padding:13px;border:0;border-radius:30px;background:#3E246C;color:#fff;font:inherit;font-weight:700}</style></head>
+<body>
+<h1>Adicionar ou actualizar app</h1>
+<p>Esta página não publica nada. Cria um novo <b>apps.json</b> que depois envias para o GitHub.</p>
+<form id="f">
+<label>App<select id="qual"></select></label>
+<label>Identificador (sem espaços)<input name="id" required pattern="[a-z0-9\-]+"></label>
+<label>Nome<input name="nome" required></label>
+<label>Categoria<input name="categoria" required></label>
+<label>Descrição<textarea name="descricao" required></textarea></label>
+<label>Ícone (ex.: img/nome.webp)<input name="icone" required></label>
+<label>Endereço do APK (vazio = Em breve)<input name="apk" type="url" pattern="https://.*"></label>
+<label>Vídeo (opcional)<input name="video" type="url" pattern="https://.*"></label>
+<label>Versão (ex.: 1.1)<input name="versao"></label>
+<label>versionCode (número do config.xml)<input name="versionCode" type="number" min="0"></label>
+<label>SHA-256 do APK<input name="sha256" pattern="[A-Fa-f0-9]{64}"></label>
+<label class="c"><input type="checkbox" name="destaque"> Destaque</label>
+<label class="c"><input type="checkbox" name="novo"> Marcar como NOVO</label>
+<button>Descarregar apps.json</button>
+</form>
+<script>
+var dados, f = document.getElementById("f"), qual = document.getElementById("qual");
+var campos = ["id","nome","categoria","descricao","icone","apk","video","versao","versionCode","sha256"];
+fetch("apps.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+  dados = d;
+  qual.add(new Option("— Nova app —", ""));
+  d.apps.forEach(function (a) { qual.add(new Option(a.nome, a.id)); });
+}).catch(function () { alert("Não foi possível ler o apps.json. Abre esta página pelo site publicado."); });
+qual.onchange = function () {
+  var id = qual.value; f.reset(); qual.value = id;
+  var a = dados.apps.filter(function (x) { return x.id === id; })[0];
+  if (!a) return;
+  campos.forEach(function (c) { f.elements[c].value = a[c] || ""; });
+  f.elements.destaque.checked = a.destaque; f.elements.novo.checked = a.novo;
+};
+f.onsubmit = function (e) {
+  e.preventDefault();
+  if (!dados) return;
+  var a = {};
+  campos.forEach(function (c) { a[c] = f.elements[c].value.trim(); });
+  a.versionCode = Number(a.versionCode) || 0;
+  a.destaque = f.elements.destaque.checked; a.novo = f.elements.novo.checked;
+  var i = dados.apps.findIndex(function (x) { return x.id === a.id; });
+  if (i >= 0 && qual.value !== a.id) return alert("Já existe uma app com esse identificador.");
+  if (i >= 0) dados.apps[i] = a; else dados.apps.push(a);
+  var l = document.createElement("a");
+  l.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" }));
+  l.download = "apps.json"; l.click();
+};
+</script>
+</body></html>
