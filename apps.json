@@ -1,7 +1,7 @@
 {
   "analyticsToken": "",
   "chaveOpiniao": "c249d751-8820-4949-b8a8-610f758f370f",
-  "estatisticasUrl": "",
+  "estatisticasUrl": "https://essemestats.visitas.workers.dev",
   "apps": [
     {
       "id": "lite",
